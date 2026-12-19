@@ -64,7 +64,7 @@ Modward собирает ежедневную работу персонала в
 
 ## 🔑 Права
 
-Операторам (уровень 2+) доступно всё. Полный список: [PERMISSIONS.md](PERMISSIONS.md).
+Операторам (уровень 2+) доступно всё. Полный список: [PERMISSIONS.md](PERMISSIONS.ru.md).
 
 <details>
 <summary><b>Пример настройки LuckPerms</b></summary>
