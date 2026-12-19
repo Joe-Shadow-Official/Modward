@@ -1,0 +1,22 @@
+# build output
+build/
+out/
+.gradle/
+# local game runs
+run/
+run-data/
+logs/
+crash-reports/
+# IDE
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.classpath
+.project
+.settings/
+bin/
+# OS
+.DS_Store
+Thumbs.db

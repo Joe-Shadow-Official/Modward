@@ -1,0 +1,19 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.ShadowStudio.adminpanel.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "refmap": "adminpanel.refmap.json",
+  "mixins": [],
+  "client": [
+    "BlockMixin",
+    "LightTextureMixin",
+    "MinecraftMixin",
+    "EmbeddiumOcclusionMixinA",
+    "EmbeddiumOcclusionMixinB",
+    "EmbeddiumOcclusionMixinC"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
