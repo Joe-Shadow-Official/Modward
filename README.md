@@ -64,7 +64,7 @@ Modward puts everyday staff work into a single in-game window. Press **K** and y
 
 ## 🔑 Permissions
 
-Operators (level 2+) have access to everything. Full list: [PERMISSIONS.md](PERMISSIONS.md) (in Russian).
+Operators (level 2+) have access to everything. Full list: [PERMISSIONS.md](PERMISSIONS.md).
 
 <details>
 <summary><b>Example LuckPerms setup</b></summary>
