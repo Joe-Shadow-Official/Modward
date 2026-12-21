@@ -29,7 +29,7 @@ Modward puts everyday staff work into a single in-game window. Press **K** and y
 | 🕊️ | **Movement** | Flight, fly and walk speed sliders |
 | 🧭 | **Teleport** | To a player, player to you, by coordinates, back |
 | 👁️ | **Observation** | Spectate a player, view and edit inventory, ender chest and Curios (online or offline) |
-| 🔦 | **Vision tools** | Fullbright, ore outlines, see-through view |
+| 🔦 | **Vision tools** | Fullbright, ore outlines, see-through view (adapted for Embeddium) |
 | 🏝️ | **Admin zone** | A separate dimension for private talks with players |
 | ⚖️ | **Punishments** | Kick, ban, tempban, mute, warn, with multi-select and rule presets |
 | ♻️ | **Revoking** | Lists of bans, mutes and warnings |
