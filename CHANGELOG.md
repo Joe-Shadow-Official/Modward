@@ -1,4 +1,28 @@
 # 📋 Changelog
+ 
+## [1.0.1] · unreleased
+
+### 🇬🇧 English
+
+**Added**
+- All server messages (chat, kick and ban screens, diagnostics output, example rules) are translated into English and Russian
+- New option `general.language` in `config/adminpanel.toml` (`en` or `ru`)
+
+**Changed**
+- Default language of server messages is English; set `language = "ru"` to keep Russian
+- Config comments and default texts are now in English
+
+### 🇷🇺 Русский
+
+**Добавлено**
+- Все сообщения сервера (чат, экраны кика и бана, вывод диагностики, примеры правил) переведены на английский и русский
+- Новый параметр `general.language` в `config/adminpanel.toml` (`en` или `ru`)
+
+**Изменено**
+- Язык сообщений сервера по умолчанию английский; чтобы установить русский, укажите `language = "ru"`
+- Комментарии и тексты в конфиге, теперь по умолчанию на английском языке
+
+---
 
 ## [1.0.0] · released
 
