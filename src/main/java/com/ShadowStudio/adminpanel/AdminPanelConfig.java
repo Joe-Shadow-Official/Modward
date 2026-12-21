@@ -9,9 +9,10 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 
-/** config/adminpanel.toml: узлы прав для кнопок и админ-чата. Меняются без пересборки мода. */
+/** config/adminpanel.toml: permission nodes for buttons and the staff chat. Changed without rebuilding the mod. */
 public final class AdminPanelConfig {
     public static final ForgeConfigSpec SPEC;
+    public static final ForgeConfigSpec.ConfigValue<String> LANGUAGE;
     public static final ForgeConfigSpec.ConfigValue<String> CHAT_PERMISSION;
     public static final ForgeConfigSpec.IntValue OP_LEVEL;
     public static final ForgeConfigSpec.ConfigValue<String> RECON_SPECTATE;
@@ -52,9 +53,14 @@ public final class AdminPanelConfig {
     static {
         ForgeConfigSpec.Builder b = new ForgeConfigSpec.Builder();
 
-        b.comment("Узлы прав (LuckPerms). Кнопка показывается игроку, у которого есть этот узел.",
-                "Операторы видят всё без выдачи прав.").push("permissions");
-        CHAT_PERMISSION = b.comment("Писать и читать админ-чат /a")
+        b.push("general");
+        LANGUAGE = b.comment("Language of the messages the server sends (chat, kick screens, logs): en or ru.")
+                .defineInList("language", "en", List.of("en", "ru"));
+        b.pop();
+
+        b.comment("Permission nodes (LuckPerms). A button is shown to a player who has this node.",
+                "Operators see everything without being granted permissions.").push("permissions");
+        CHAT_PERMISSION = b.comment("Write and read the staff chat /a")
                 .define("adminChat", "adminpanel.chat");
         for (PanelAction a : PanelAction.values()) {
             ACTION_PERMISSIONS.put(a, b.define(a.id(), a.defaultPermission()));
@@ -62,101 +68,101 @@ public final class AdminPanelConfig {
         b.pop();
 
         b.push("punishments");
-        DURATIONS = b.comment("Сроки для временного бана и мута, доступные в окне.",
-                        "Формат: число + s (секунды), m (минуты), h (часы), d (дни), w (недели), mo (месяцы), y (годы). Например 30m, 12h, 7d.")
+        DURATIONS = b.comment("Durations for tempban and mute available in the window.",
+                        "Format: number + s (seconds), m (minutes), h (hours), d (days), w (weeks), mo (months), y (years). For example 30m, 12h, 7d.")
                 .defineList("durations", List.of("15m", "1h", "6h", "1d", "3d", "7d", "30d"),
                         o -> o instanceof String s && s.matches("\\d{1,4}(s|m|h|d|w|mo|y)"));
         b.pop();
 
-        b.comment("Команды для окна наблюдения. {player} заменяется ником выбранного игрока.",
-                "Пустое значение отключает кнопку.").push("recon");
+        b.comment("Commands for the Observation window. {player} is replaced with the selected player's name.",
+                "An empty value disables the button.").push("recon");
         RECON_SPECTATE = b.define("spectateCommand", "spectate {player}");
         RECON_INVENTORY = b.define("inventoryCommand", "view inv {player}");
         RECON_ENDER_CHEST = b.define("enderChestCommand", "view echest {player}");
-        RECON_CURIOS = b.comment("Аксессуары (Curios).")
+        RECON_CURIOS = b.comment("Accessories (Curios).")
                 .define("curiosCommand", "view curios {player}");
-        RECON_CURIOS_COSMETIC = b.comment("Украшения аксессуаров (косметические слоты Curios).")
+        RECON_CURIOS_COSMETIC = b.comment("Cosmetic accessories (Curios cosmetic slots).")
                 .define("curiosCosmeticCommand", "view curios_cosmetic {player}");
         b.pop();
 
-        b.comment("Иммунитет к наказаниям через панель: у кого есть узел, того нельзя кикнуть/забанить/замутить/предупредить.",
-                "Для игроков онлайн проверяется сразу, для игроков НЕ в сети мод использует запомненный результат (обновляется при входе игрока",
-                "и раз в 5 минут, пока он онлайн). Пустое значение отключает иммунитет этого вида.").push("exempt");
+        b.comment("Punishment immunity through the panel: a player who has the node cannot be kicked, banned, muted or warned.",
+                "For online players the check is immediate; for OFFLINE players the mod uses a remembered result (refreshed when the player joins",
+                "and every 5 minutes while they are online). An empty value disables immunity of that kind.").push("exempt");
         EXEMPT_KICK = b.define("kick", "essentials.kick.exempt");
-        EXEMPT_BAN = b.comment("Действует и на бан, и на временный бан.").define("ban", "essentials.ban.exempt");
+        EXEMPT_BAN = b.comment("Applies to both ban and tempban.").define("ban", "essentials.ban.exempt");
         EXEMPT_MUTE = b.define("mute", "essentials.mute.exempt");
         EXEMPT_WARN = b.define("warn", "adminpanel.warn.exempt");
         b.pop();
 
-        b.comment("Встроенный просмотр инвентарей (перенос логики Inv View, MIT). Работает, только если мод Inv View НЕ установлен.")
+        b.comment("Built-in inventory viewer (logic ported from Inv View, MIT). Works only if the Inv View mod is NOT installed.")
                 .push("inventoryView");
-        INV_VIEW_ENABLED = b.comment("Включить встроенный просмотр (/view и кнопки панели).")
+        INV_VIEW_ENABLED = b.comment("Enable the built-in viewer (/view and the panel buttons).")
                 .define("enabled", true);
-        INV_EDIT_PERMISSION = b.comment("Узел права на ПРАВКУ содержимого. Без него окно только для просмотра. Пусто = править могут все, кто может смотреть.")
+        INV_EDIT_PERMISSION = b.comment("Permission node for EDITING contents. Without it the window is view-only. Empty = everyone who can view can edit.")
                 .define("editPermission", "adminpanel.recon.inventory.edit");
         b.pop();
 
-        b.comment("X-Ray (просвет): блоки из этого списка остаются видимыми, все остальные блоки скрываются.",
-                "Читается на КЛИЕНТЕ админа (из его config/adminpanel.toml). Запись: namespace:block или #namespace:tag.",
-                "После правки перезайдите в игру или выключите и включите X-Ray.").push("xray");
+        b.comment("X-Ray (see-through): blocks from this list stay visible, all other blocks are hidden.",
+                "Read on the admin's CLIENT (from their config/adminpanel.toml). Entry format: namespace:block or #namespace:tag.",
+                "After editing, rejoin the game or toggle X-Ray off and on.").push("xray");
         XRAY_BLOCKS = b.defineList("visibleBlocks",
                 List.of("#forge:ores", "#forge:chests", "#forge:barrels", "minecraft:spawner"),
                 o -> o instanceof String s && !s.isBlank());
         b.pop();
 
-        b.comment("Админ-зона: отдельное измерение adminpanel:az (суперплоский мир или ваша карта).",
-                "Слои плоского мира и время суток меняются в файлах датапака внутри мода или через свой датапак (см. инструкцию).")
+        b.comment("Admin zone: a separate dimension adminpanel:az (a superflat world or your own map).",
+                "Superflat layers and time of day are changed in the datapack files inside the mod or with your own datapack (see the instructions).")
                 .push("adminZone");
-        AZ_ENABLED = b.comment("Включить админ-зону (/az и раздел панели).")
+        AZ_ENABLED = b.comment("Enable the admin zone (/az and the panel section).")
                 .define("enabled", true);
-        AZ_SPAWN_X = b.comment("Точка появления в админ-зоне. Для плоского мира по умолчанию: поверхность на высоте -60.")
+        AZ_SPAWN_X = b.comment("Spawn point in the admin zone. For the default flat world: the surface at height -60.")
                 .defineInRange("spawnX", 0.5D, -30000000.0D, 30000000.0D);
         AZ_SPAWN_Y = b.defineInRange("spawnY", -60.0D, -64.0D, 319.0D);
         AZ_SPAWN_Z = b.defineInRange("spawnZ", 0.5D, -30000000.0D, 30000000.0D);
-        AZ_SPAWN_YAW = b.comment("Куда смотреть при появлении (градусы, 0 = юг).")
+        AZ_SPAWN_YAW = b.comment("Facing direction on arrival (degrees, 0 = south).")
                 .defineInRange("spawnYaw", 0.0D, -360.0D, 360.0D);
-        AZ_BORDER_RADIUS = b.comment("Граница админ-зоны: половина стороны квадрата в блоках (за пределы не выйти).")
+        AZ_BORDER_RADIUS = b.comment("Admin zone border: half of the square's side in blocks (players cannot go beyond it).")
                 .defineInRange("borderRadius", 48, 8, 5000);
-        AZ_BORDER_CENTER_X = b.comment("Центр границы.")
+        AZ_BORDER_CENTER_X = b.comment("Border center.")
                 .defineInRange("borderCenterX", 0.0D, -30000000.0D, 30000000.0D);
         AZ_BORDER_CENTER_Z = b.defineInRange("borderCenterZ", 0.0D, -30000000.0D, 30000000.0D);
-        AZ_PROTECT = b.comment("Игроки без права на админ-зону (приведённые на допрос) не могут ломать и ставить блоки и драться.")
+        AZ_PROTECT = b.comment("Players without the admin zone permission (brought in for a talk) cannot break or place blocks or fight.")
                 .define("protectFromNonStaff", true);
-        AZ_BLOCK_COMMANDS = b.comment("Игроки без права на админ-зону не могут выполнять команды, пока находятся в ней (чтобы не телепортироваться из зоны).")
+        AZ_BLOCK_COMMANDS = b.comment("Players without the admin zone permission cannot run commands while inside it (so they cannot teleport out).")
                 .define("blockCommandsForNonStaff", true);
         b.pop();
 
-        b.comment("Встроенное наблюдение (перенос логики AdminScope, MIT). Работает, только если мод AdminScope НЕ установлен.")
+        b.comment("Built-in spectating (logic ported from AdminScope, MIT). Works only if the AdminScope mod is NOT installed.")
                 .push("spectate");
-        SPECTATE_ENABLED = b.comment("Включить встроенное наблюдение (/spectate и кнопки панели).")
+        SPECTATE_ENABLED = b.comment("Enable built-in spectating (/spectate and the panel buttons).")
                 .define("enabled", true);
-        SPECTATE_COOLDOWN = b.comment("Пауза в секундах между наблюдениями после выхода из наблюдения.")
+        SPECTATE_COOLDOWN = b.comment("Pause in seconds between spectating sessions after leaving one.")
                 .defineInRange("cooldownSeconds", 30, 0, 3600);
-        SPECTATE_PREVENT_DANGER = b.comment("Не давать начать наблюдение, если админ в бою или рядом враждебные мобы.")
+        SPECTATE_PREVENT_DANGER = b.comment("Do not allow starting to spectate if the admin is in combat or hostile mobs are nearby.")
                 .define("preventInDanger", true);
-        SPECTATE_DANGER_RADIUS = b.comment("Радиус проверки враждебных мобов (блоков).")
+        SPECTATE_DANGER_RADIUS = b.comment("Radius for the hostile mob check (blocks).")
                 .defineInRange("dangerRadius", 16.0D, 1.0D, 64.0D);
-        SPECTATE_FREECAM_LIMIT = b.comment("Насколько далеко (блоков) можно отлететь от наблюдаемого игрока в свободной камере. 0 = без ограничения.")
+        SPECTATE_FREECAM_LIMIT = b.comment("How far (blocks) you can fly from the spectated player in free camera. 0 = no limit.")
                 .defineInRange("freecamLimit", 30.0D, 0.0D, 500.0D);
         b.pop();
 
         b.push("autoBan");
-        AUTOBAN_WARNS = b.comment("Сколько ДЕЙСТВУЮЩИХ предупреждений приводят к автоматическому бану (0 - выключено).",
-                        "При автобане все действующие варны гасятся (остаются в истории), счёт начинается заново.")
+        AUTOBAN_WARNS = b.comment("How many ACTIVE warnings lead to an automatic ban (0 = off).",
+                        "On an auto-ban all active warnings are used up (they stay in the history) and the count starts over.")
                 .defineInRange("warnThreshold", 3, 0, 20);
-        KICK_ON_WARN = b.comment("Кикать игрока онлайн при получении предупреждения (чтобы он точно увидел причину и число варнов).",
-                        "При автобане игрок и так выкидывается с причиной бана.")
+        KICK_ON_WARN = b.comment("Kick an online player when they receive a warning (so they certainly see the reason and the number of warnings).",
+                        "On an auto-ban the player is disconnected with the ban reason anyway.")
                 .define("kickOnWarn", true);
-        WARN_EXPIRE_DAYS = b.comment("Через сколько дней без новых нарушений гасится один варн (0 - выключено).",
-                        "Гасится самый старый действующий варн; два варна = два периода без нарушений. Новый варн обнуляет отсчёт.")
+        WARN_EXPIRE_DAYS = b.comment("After how many days without new violations one warning expires (0 = off).",
+                        "The oldest active warning expires; two warnings = two periods without violations. A new warning resets the countdown.")
                 .defineInRange("warnExpireDays", 7, 0, 365);
-        AUTOBAN_DURATION = b.comment("Срок автобана (формат как у durations).")
+        AUTOBAN_DURATION = b.comment("Auto-ban duration (same format as durations).")
                 .define("duration", "15d", o -> o instanceof String s && s.matches("\\d{1,4}(s|m|h|d|w|mo|y)"));
-        AUTOBAN_REASON = b.comment("Причина автобана. {count} - номер предупреждения в серии, {max} - порог.")
-                .define("reason", "Многочисленное нарушение правил сервера ({count}/{max} варнов)");
+        AUTOBAN_REASON = b.comment("Auto-ban reason. {count} is the warning number in the series, {max} is the threshold.")
+                .define("reason", "Repeated rule violations ({count}/{max} warnings)");
         b.pop();
 
-        OP_LEVEL = b.comment("Игроки с таким уровнем оператора и выше имеют доступ ко всему без выдачи прав.")
+        OP_LEVEL = b.comment("Players with this operator level or higher have access to everything without being granted permissions.")
                 .defineInRange("opLevel", 2, 0, 4);
 
         SPEC = b.build();
@@ -164,7 +170,7 @@ public final class AdminPanelConfig {
 
     private AdminPanelConfig() {}
 
-    /** Шаблон команды окна наблюдения для действия или null, если действие не шаблонное. */
+    /** Command template of the Observation window for the action, or null if the action has no template. */
     public static String reconTemplate(PanelAction action) {
         return switch (action) {
             case RC_SPECTATE -> RECON_SPECTATE.get();
@@ -178,8 +184,8 @@ public final class AdminPanelConfig {
 
     public static String permission(PanelAction action) {
         String value = ACTION_PERMISSIONS.get(action).get();
-        // Миграция: в версиях до 0.15.0 у всех режимов игры был один общий узел essentials.gamemode.
-        // Если в старом конфиге он остался, используем узел конкретного режима (essentials.gamemode.<режим>).
+        // Migration: before version 0.15.0 all game modes shared one node, essentials.gamemode.
+        // If it is still in an old config, use the node of the specific mode (essentials.gamemode.<mode>).
         if ("essentials.gamemode".equals(value) && action.section() == PanelAction.Section.GAMEMODE
                 && action.defaultPermission().startsWith("essentials.gamemode.")) {
             return action.defaultPermission();
@@ -187,7 +193,7 @@ public final class AdminPanelConfig {
         return value;
     }
 
-    /** Узел иммунитета к наказанию вида type (kick / ban / mute / warn); пустая строка отключает иммунитет. */
+    /** Immunity node for the punishment kind type (kick / ban / mute / warn); an empty string disables immunity. */
     public static String exemptNode(String type) {
         return switch (type) {
             case "kick" -> EXEMPT_KICK.get();

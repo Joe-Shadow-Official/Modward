@@ -3,6 +3,7 @@
 // Full license text: see LICENSE
 package com.ShadowStudio.adminpanel.server;
 
+import com.ShadowStudio.adminpanel.Lang;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -25,19 +26,15 @@ public final class RulesFile {
     private static final int MAX_RULES = 64;
     private static final int MAX_LENGTH = 150;
 
-    private static final String DEFAULT_CONTENT = """
-            {
-              "_comment": "Пункты правил для причин наказаний. Это ПРИМЕРЫ: замените их правилами своего проекта. Одна строка = один пункт, вставляется в причину как есть. Максимум 64 пункта, до 150 символов. Файл перечитывается при каждом открытии панели.",
-              "rules": [
-                "1.1 Пример: использование запрещённых модификаций (замените на правила вашего проекта)",
-                "1.2 Пример: эксплуатация ошибок игры",
-                "2.1 Пример: оскорбления игроков",
-                "2.2 Пример: спам и флуд в чате",
-                "2.3 Пример: реклама сторонних проектов",
-                "3.1 Пример: гриферство"
-              ]
-            }
-            """;
+    /** Example rules file, created on first run in the language chosen in the config. */
+    private static String defaultContent() {
+        JsonObject root = new JsonObject();
+        root.addProperty("_comment", Lang.tr("rules.comment"));
+        JsonArray rules = new JsonArray();
+        for (int i = 1; i <= 6; i++) rules.add(Lang.tr("rules.example." + i));
+        root.add("rules", rules);
+        return new com.google.gson.GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create().toJson(root) + "\n";
+    }
 
     private RulesFile() {}
 
@@ -49,7 +46,7 @@ public final class RulesFile {
         Path file = file();
         try {
             if (!Files.exists(file)) {
-                Files.writeString(file, DEFAULT_CONTENT, StandardCharsets.UTF_8);
+                Files.writeString(file, defaultContent(), StandardCharsets.UTF_8);
             }
             JsonObject root = JsonParser.parseString(Files.readString(file, StandardCharsets.UTF_8)).getAsJsonObject();
             JsonArray array = root.getAsJsonArray("rules");

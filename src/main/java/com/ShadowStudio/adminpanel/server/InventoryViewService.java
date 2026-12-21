@@ -4,6 +4,7 @@
 // Contains logic ported from Inv View, (c) RazorPlay01, MIT License: see LICENSE_InvView
 package com.ShadowStudio.adminpanel.server;
 
+import com.ShadowStudio.adminpanel.Lang;
 import com.mojang.authlib.GameProfile;
 import com.ShadowStudio.adminpanel.AdminPanelConfig;
 import com.ShadowStudio.adminpanel.AdminPanelMod;
@@ -93,7 +94,7 @@ public final class InventoryViewService {
     /** Права на просмотр проверяет вызывающий. */
     public static boolean open(ServerPlayer viewer, String targetName, ViewMenu.Kind kind) {
         if (!NAME.matcher(targetName).matches()) {
-            fail(viewer, "Некорректный ник игрока");
+            fail(viewer, Lang.tr("common.invalid_nick"));
             return false;
         }
         MinecraftServer server = viewer.getServer();
@@ -102,27 +103,27 @@ public final class InventoryViewService {
 
         UUID targetId = target.player().getUUID();
         if (kind == ViewMenu.Kind.INV && targetId.equals(viewer.getUUID())) {
-            fail(viewer, "Свой инвентарь так открыть нельзя");
+            fail(viewer, Lang.tr("inv.self"));
             return false;
         }
         if ((kind == ViewMenu.Kind.CURIOS || kind == ViewMenu.Kind.CURIOS_COSMETIC)
                 && CuriosBridge.slots(target.player(), kind == ViewMenu.Kind.CURIOS_COSMETIC).isEmpty()) {
             if (!CuriosBridge.installed()) {
-                fail(viewer, "Аксессуары недоступны: мод Curios не установлен");
+                fail(viewer, Lang.tr("inv.curios_missing"));
             } else if (CuriosBridge.lastProblem() != null) {
-                fail(viewer, "Не удалось прочитать слоты Curios (подробности в логе сервера, строка «Curios bridge problem»)");
+                fail(viewer, Lang.tr("inv.curios_failed"));
             } else {
-                fail(viewer, "У игрока нет слотов аксессуаров");
+                fail(viewer, Lang.tr("inv.curios_none"));
             }
             return false;
         }
         if (!lock(targetId, kind)) {
-            fail(viewer, "Этот инвентарь уже открыт другим администратором");
+            fail(viewer, Lang.tr("inv.in_use"));
             return false;
         }
 
         boolean edit = canEdit(viewer);
-        Component title = Component.literal(kind.title() + ": " + target.player().getGameProfile().getName() + (edit ? "" : " (только просмотр)"));
+        Component title = Component.literal(kind.title() + ": " + target.player().getGameProfile().getName() + (edit ? "" : Lang.tr("inv.view_only")));
         try {
             OptionalInt opened = viewer.openMenu(new SimpleMenuProvider(
                     (id, inventory, player) -> new ViewMenu(id, viewer, target.player(), target.offlineCopy(), kind, edit), title));
@@ -133,7 +134,7 @@ public final class InventoryViewService {
         } catch (RuntimeException e) {
             unlock(targetId, kind);
             AdminPanelMod.LOGGER.error("Could not open inventory view", e);
-            fail(viewer, "Не удалось открыть окно: " + e.getMessage());
+            fail(viewer, Lang.tr("inv.open_failed", e.getMessage()));
             return false;
         }
         AuditLog.log(viewer.getGameProfile().getName(), "VIEW_" + kind.id().toUpperCase(), targetName + (edit ? " | edit" : " | read-only"));
@@ -147,14 +148,14 @@ public final class InventoryViewService {
 
         Optional<GameProfile> profile = server.getProfileCache().get(name);
         if (profile.isEmpty()) {
-            fail(viewer, "Игрок не найден (его нет в кэше профилей сервера)");
+            fail(viewer, Lang.tr("inv.not_cached"));
             return null;
         }
         try {
             ServerPlayer copy = server.getPlayerList().getPlayerForLogin(profile.get());
             CompoundTag data = server.getPlayerList().load(copy);
             if (data == null) {
-                fail(viewer, "У игрока нет сохранённых данных");
+                fail(viewer, Lang.tr("inv.no_data"));
                 return null;
             }
             ResourceLocation dimension = ResourceLocation.tryParse(data.getString("Dimension"));
@@ -163,7 +164,7 @@ public final class InventoryViewService {
             return new Target(copy, true);
         } catch (RuntimeException e) {
             AdminPanelMod.LOGGER.error("Could not load offline player data for {}", name, e);
-            fail(viewer, "Не удалось загрузить данные игрока: " + e.getMessage());
+            fail(viewer, Lang.tr("inv.load_failed", e.getMessage()));
             return null;
         }
     }
@@ -213,12 +214,12 @@ public final class InventoryViewService {
 
     @SubscribeEvent
     public static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
-        closeViewsOf(event.getEntity(), "вошёл на сервер");
+        closeViewsOf(event.getEntity(), Lang.tr("inv.joined"));
     }
 
     @SubscribeEvent
     public static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
-        closeViewsOf(event.getEntity(), "вышел с сервера");
+        closeViewsOf(event.getEntity(), Lang.tr("inv.left"));
     }
 
     /** Окна, открытые на игрока, закрываются (при закрытии офлайн-копия сохраняется). */
@@ -227,7 +228,7 @@ public final class InventoryViewService {
         for (ServerPlayer viewer : new ArrayList<>(joined.getServer().getPlayerList().getPlayers())) {
             if (viewer.containerMenu instanceof ViewMenu menu && menu.targetId().equals(joined.getUUID())) {
                 viewer.closeContainer();
-                viewer.sendSystemMessage(Component.literal("Окно закрыто: игрок " + joined.getGameProfile().getName() + " " + reason)
+                viewer.sendSystemMessage(Component.literal(Lang.tr("inv.window_closed", joined.getGameProfile().getName(), reason))
                         .withStyle(ChatFormatting.YELLOW));
             }
         }

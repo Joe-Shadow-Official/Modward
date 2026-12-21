@@ -4,6 +4,7 @@
 package com.ShadowStudio.adminpanel.server;
 
 import com.ShadowStudio.adminpanel.AdminPanelConfig;
+import com.ShadowStudio.adminpanel.Lang;
 import com.ShadowStudio.adminpanel.AdminPanelMod;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -42,7 +43,7 @@ public final class WarnDecayTask {
                 int left = WarnStore.activeCount(name);
                 int max = AdminPanelConfig.AUTOBAN_WARNS.get();
                 String counter = max > 0 ? left + "/" + max : String.valueOf(left);
-                player.sendSystemMessage(Component.literal("[i] Предупреждение погашено за период без нарушений. Осталось действующих: " + counter)
+                player.sendSystemMessage(Component.literal(Lang.tr("warn.expired", counter))
                         .withStyle(ChatFormatting.GREEN));
             }
         }

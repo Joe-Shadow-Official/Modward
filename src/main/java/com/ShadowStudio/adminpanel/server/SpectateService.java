@@ -4,6 +4,7 @@
 // Contains logic ported from AdminScope, (c) 2026 Abdo9616, MIT License: see LICENSE_AdminScope
 package com.ShadowStudio.adminpanel.server;
 
+import com.ShadowStudio.adminpanel.Lang;
 import com.ShadowStudio.adminpanel.AdminPanelConfig;
 import com.ShadowStudio.adminpanel.AdminPanelMod;
 import com.ShadowStudio.adminpanel.PanelAction;
@@ -83,33 +84,33 @@ public final class SpectateService {
 
     public static boolean start(ServerPlayer admin, ServerPlayer target) {
         if (target == null) {
-            message(admin, "Игрок не найден или не в сети", false);
+            message(admin, Lang.tr("common.player_offline"), false);
             return false;
         }
         UUID adminId = admin.getUUID();
         if (adminId.equals(target.getUUID())) {
-            message(admin, "Нельзя наблюдать за самим собой", false);
+            message(admin, Lang.tr("spectate.self"), false);
             return false;
         }
         if (SpectateStore.has(adminId) && !ACTIVE.containsKey(adminId)) {
-            message(admin, "Идёт восстановление вашей позиции после перезахода, подождите пару секунд", false);
+            message(admin, Lang.tr("spectate.restoring"), false);
             return false;
         }
         if (ACTIVE.containsKey(adminId)) {
-            message(admin, "Вы уже наблюдаете за игроком. Сначала выйдите из наблюдения", false);
+            message(admin, Lang.tr("spectate.already"), false);
             return false;
         }
         if (ACTIVE.containsKey(target.getUUID())) {
-            message(admin, "Этот игрок сам наблюдает за другим игроком", false);
+            message(admin, Lang.tr("spectate.target_spectating"), false);
             return false;
         }
         long wait = cooldownRemainingSeconds(adminId);
         if (wait > 0) {
-            message(admin, "Подождите " + wait + " с. до следующего наблюдения", false);
+            message(admin, Lang.tr("spectate.cooldown", wait), false);
             return false;
         }
         if (AdminPanelConfig.SPECTATE_PREVENT_DANGER.get() && inDanger(admin)) {
-            message(admin, "Нельзя начать наблюдение в бою или рядом с враждебными мобами", false);
+            message(admin, Lang.tr("spectate.danger"), false);
             return false;
         }
 
@@ -131,7 +132,7 @@ public final class SpectateService {
         }
         admin.setCamera(target);
 
-        message(admin, "Вы наблюдаете за " + session.targetName() + ". Выйти: панель → Наблюдение → «Выйти из наблюдения» или /spectate stop", false);
+        message(admin, Lang.tr("spectate.started", session.targetName()), false);
         AuditLog.log(admin.getGameProfile().getName(), "SPECTATE_START", session.targetName());
         return true;
     }
@@ -140,12 +141,12 @@ public final class SpectateService {
     public static boolean pov(ServerPlayer admin) {
         Session session = ACTIVE.get(admin.getUUID());
         if (session == null) {
-            message(admin, "Вы сейчас ни за кем не наблюдаете", false);
+            message(admin, Lang.tr("spectate.not_spectating"), false);
             return false;
         }
         ServerPlayer target = admin.getServer().getPlayerList().getPlayer(session.target());
         if (target == null) {
-            message(admin, "Наблюдаемый игрок вышел с сервера", false);
+            message(admin, Lang.tr("spectate.target_left"), false);
             return false;
         }
         admin.setGameMode(GameType.SPECTATOR);
@@ -154,7 +155,7 @@ public final class SpectateService {
         }
         admin.setCamera(target);
         CAMERA_LOCK.remove(admin.getUUID());
-        message(admin, "Вы снова смотрите глазами " + session.targetName(), true);
+        message(admin, Lang.tr("spectate.pov", session.targetName()), true);
         return true;
     }
 
@@ -163,7 +164,7 @@ public final class SpectateService {
         UUID adminId = admin.getUUID();
         Session session = ACTIVE.remove(adminId);
         if (session == null) {
-            message(admin, "Вы сейчас ни за кем не наблюдаете", false);
+            message(admin, Lang.tr("spectate.not_spectating"), false);
             return false;
         }
         rollbackAdvancements(admin);
@@ -177,7 +178,7 @@ public final class SpectateService {
         COOLDOWN_UNTIL.put(adminId, System.currentTimeMillis() + AdminPanelConfig.SPECTATE_COOLDOWN.get() * 1000L);
 
         long seconds = (System.currentTimeMillis() - session.start()) / 1000L;
-        message(admin, reason != null && !reason.isBlank() ? reason : "Наблюдение закончено (" + seconds + " с.)", false);
+        message(admin, reason != null && !reason.isBlank() ? reason : Lang.tr("spectate.ended", seconds), false);
         AuditLog.log(admin.getGameProfile().getName(), "SPECTATE_STOP", session.targetName() + " | " + seconds + "s");
         return true;
     }
@@ -198,7 +199,7 @@ public final class SpectateService {
         for (Session s : new ArrayList<>(ACTIVE.values())) {
             if (!s.target().equals(watched.getUUID())) continue;
             ServerPlayer other = server.getPlayerList().getPlayer(s.admin());
-            if (other != null) stop(other, "Наблюдение закончено: за этим игроком теперь наблюдает другой админ");
+            if (other != null) stop(other, Lang.tr("spectate.other_admin"));
         }
     }
 
@@ -225,7 +226,7 @@ public final class SpectateService {
                 if (player != null && saved != null && !ACTIVE.containsKey(id)) {
                     restore(player, saved);
                     SpectateStore.remove(id);
-                    message(player, "Вы вышли во время наблюдения: позиция и режим игры восстановлены", false);
+                    message(player, Lang.tr("spectate.restored"), false);
                 }
             }
         }
@@ -235,12 +236,12 @@ public final class SpectateService {
             ServerPlayer admin = server.getPlayerList().getPlayer(session.admin());
             if (admin == null) continue; // выход обрабатывается в onLogout
             if (!hasAccess(admin)) {
-                stop(admin, "Наблюдение прекращено: у вас больше нет прав");
+                stop(admin, Lang.tr("spectate.no_rights"));
                 continue;
             }
             ServerPlayer target = server.getPlayerList().getPlayer(session.target());
             if (target == null) {
-                stop(admin, "Наблюдение прекращено: игрок вышел с сервера");
+                stop(admin, Lang.tr("spectate.target_quit"));
                 continue;
             }
             if (admin.gameMode.getGameModeForPlayer() != GameType.SPECTATOR) {
@@ -295,7 +296,7 @@ public final class SpectateService {
         Entity camera = admin.getCamera();
         if (camera != target && camera != admin) { // камеру увели на чужую сущность: возвращаем на цель
             admin.setCamera(target);
-            warn(admin, "Можно наблюдать только за выбранным игроком");
+            warn(admin, Lang.tr("spectate.only_selected"));
             return;
         }
         if (camera == target) return; // админ следует за целью, расстояние не растёт
@@ -309,12 +310,12 @@ public final class SpectateService {
         if (dist > limit * 3.0D) { // улетел слишком далеко: возвращаем на вид игрока
             teleport(admin, target.serverLevel(), target.getX(), target.getY(), target.getZ(), admin.getYRot(), admin.getXRot());
             admin.setCamera(target);
-            warn(admin, "Достигнут предел свободной камеры. Возвращаю на вид игрока");
+            warn(admin, Lang.tr("spectate.limit"));
         } else { // чуть дальше предела: ставим на границу
             double k = limit / dist;
             teleport(admin, target.serverLevel(), target.getX() + dx * k, target.getY() + dy * k, target.getZ() + dz * k,
                     admin.getYRot(), admin.getXRot());
-            warn(admin, "Нельзя удаляться от игрока дальше " + Math.round(limit) + " блоков");
+            warn(admin, Lang.tr("spectate.too_far", Math.round(limit)));
         }
     }
 

@@ -4,6 +4,7 @@
 // Contains logic ported from Inv View, (c) RazorPlay01, MIT License: see LICENSE_InvView
 package com.ShadowStudio.adminpanel.server;
 
+import com.ShadowStudio.adminpanel.Lang;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
@@ -27,10 +28,10 @@ import java.util.UUID;
  */
 public final class ViewMenu extends AbstractContainerMenu {
     public enum Kind {
-        INV("inv", "Инвентарь"),
-        ECHEST("echest", "Эндер-сундук"),
-        CURIOS("curios", "Аксессуары"),
-        CURIOS_COSMETIC("curios_cosmetic", "Украшения аксессуаров");
+        INV("inv", "inv.kind.inv"),
+        ECHEST("echest", "inv.kind.echest"),
+        CURIOS("curios", "inv.kind.curios"),
+        CURIOS_COSMETIC("curios_cosmetic", "inv.kind.curios_cosmetic");
 
         private final String id;
         private final String title;
@@ -42,7 +43,7 @@ public final class ViewMenu extends AbstractContainerMenu {
 
         public String id() { return id; }
 
-        public String title() { return title; }
+        public String title() { return Lang.tr(title); }
 
         public static Optional<Kind> byId(String id) {
             for (Kind k : values()) if (k.id.equals(id)) return Optional.of(k);

@@ -5,6 +5,7 @@ package com.ShadowStudio.adminpanel.server;
 
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.ShadowStudio.adminpanel.AdminPanelConfig;
+import com.ShadowStudio.adminpanel.Lang;
 import com.ShadowStudio.adminpanel.AdminPanelMod;
 import com.ShadowStudio.adminpanel.PanelAction;
 import net.minecraft.ChatFormatting;
@@ -50,18 +51,17 @@ public final class AdminChat {
                     ServerPlayer player = ctx.getSource().getPlayerOrException();
                     boolean bukkit = PermissionBridge.bukkitAvailable();
                     ctx.getSource().sendSuccess(() -> Component.literal(
-                            "Bukkit API: " + (bukkit ? "найден" : "НЕ найден (работают только операторы)")
-                                    + ", вы оператор: " + PermissionBridge.isOp(player)), false);
+                            Lang.tr("check.bukkit", bukkit ? Lang.tr("check.found") : Lang.tr("check.not_found"), PermissionBridge.isOp(player))), false);
                     for (PanelAction a : PanelAction.values()) {
                         String node = AdminPanelConfig.permission(a);
                         boolean has = PermissionBridge.bukkitHas(player, node);
                         ctx.getSource().sendSuccess(() -> Component.literal(
-                                a.id() + ": узел " + node + " -> " + (has ? "есть" : "нет")), false);
+                                Lang.tr("check.node", a.id(), node, has ? Lang.tr("check.yes") : Lang.tr("check.no"))), false);
                     }
                     String chatNode = AdminPanelConfig.CHAT_PERMISSION.get();
                     boolean chat = PermissionBridge.bukkitHas(player, chatNode);
                     ctx.getSource().sendSuccess(() -> Component.literal(
-                            "admin chat: узел " + chatNode + " -> " + (chat ? "есть" : "нет")), false);
+                            Lang.tr("check.chat", chatNode, chat ? Lang.tr("check.yes") : Lang.tr("check.no"))), false);
                     return 1;
                 })));
     }
@@ -72,7 +72,7 @@ public final class AdminChat {
         if (message.isEmpty()) return 0;
 
         String senderName = source.getTextName();
-        Component line = Component.literal("[Админ-чат] ").withStyle(ChatFormatting.RED)
+        Component line = Component.literal(Lang.tr("adminchat.prefix")).withStyle(ChatFormatting.RED)
                 .append(Component.literal(senderName).withStyle(ChatFormatting.WHITE))
                 .append(Component.literal(": ").withStyle(ChatFormatting.GRAY))
                 .append(Component.literal(message).withStyle(ChatFormatting.WHITE));

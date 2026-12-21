@@ -4,6 +4,7 @@
 package com.ShadowStudio.adminpanel.server;
 
 import com.ShadowStudio.adminpanel.AdminPanelConfig;
+import com.ShadowStudio.adminpanel.Lang;
 import com.ShadowStudio.adminpanel.PunishType;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -49,7 +50,7 @@ public final class PunishService {
 
         if (!PermissionBridge.has(admin, AdminPanelConfig.permission(type.action()))) {
             AuditLog.log(adminName, "PUNISH_DENIED", type.id());
-            admin.sendSystemMessage(Component.literal("У вас нет прав на это действие").withStyle(ChatFormatting.RED));
+            admin.sendSystemMessage(Component.literal(Lang.tr("punish.no_permission")).withStyle(ChatFormatting.RED));
             return;
         }
 
@@ -60,12 +61,12 @@ public final class PunishService {
         }
         String reason = sanitizeReason(rawReason);
         if (names.isEmpty() || names.size() > MAX_PLAYERS || reason.isEmpty()) {
-            fail(admin, "Некорректный запрос: нужен хотя бы один игрок (не больше " + MAX_PLAYERS + ") и причина");
+            fail(admin, Lang.tr("punish.invalid_request", MAX_PLAYERS));
             return;
         }
         boolean permanentMute = type == PunishType.MUTE && "perm".equals(duration);
         if (type.usesDuration() && !permanentMute && !AdminPanelConfig.DURATIONS.get().contains(duration)) {
-            fail(admin, "Некорректный срок наказания");
+            fail(admin, Lang.tr("punish.invalid_duration"));
             return;
         }
 
@@ -75,11 +76,11 @@ public final class PunishService {
         List<String> skipped = new ArrayList<>();
         for (String name : names) {
             if (name.equalsIgnoreCase(adminName)) {
-                skipped.add(name + " (это вы)");
+                skipped.add(Lang.tr("punish.skip_self", name));
                 continue;
             }
             if (ExemptService.isExempt(server, name, exemptKey(type))) {
-                skipped.add(name + " (иммунитет)");
+                skipped.add(Lang.tr("punish.skip_exempt", name));
                 continue;
             }
             if (type == PunishType.WARN) {
@@ -96,9 +97,9 @@ public final class PunishService {
             done.add(name);
         }
 
-        String summary = "Готово: " + type.id() + " - " + done.size() + " игрок(ов)"
+        String summary = Lang.tr("punish.done", type.id(), done.size())
                 + (done.isEmpty() ? "" : ": " + String.join(", ", done))
-                + (skipped.isEmpty() ? "" : ". Пропущены: " + String.join(", ", skipped));
+                + (skipped.isEmpty() ? "" : Lang.tr("punish.skipped", String.join(", ", skipped)));
         admin.sendSystemMessage(Component.literal(summary).withStyle(ChatFormatting.GREEN));
     }
 
@@ -124,15 +125,15 @@ public final class PunishService {
         String counter = max > 0 ? active + "/" + max : String.valueOf(active);
 
         boolean autoBan = max > 0 && active >= max;
-        admin.sendSystemMessage(Component.literal("Предупреждений у " + name + ": " + counter + " (всего за всё время: " + total + ")").withStyle(ChatFormatting.YELLOW));
+        admin.sendSystemMessage(Component.literal(Lang.tr("warn.count", name, counter, total)).withStyle(ChatFormatting.YELLOW));
 
         if (online != null && !autoBan) {
             if (AdminPanelConfig.KICK_ON_WARN.get()) {
                 // кик с понятным сообщением: в чате предупреждение легко пропустить
                 online.connection.disconnect(Component.literal(warnKickText(reason, active, max)));
-                admin.sendSystemMessage(Component.literal(name + " отключён от сервера с сообщением о предупреждении").withStyle(ChatFormatting.GRAY));
+                admin.sendSystemMessage(Component.literal(Lang.tr("warn.kicked_notice", name)).withStyle(ChatFormatting.GRAY));
             } else {
-                online.sendSystemMessage(Component.literal("[!] Вы получили предупреждение (" + counter + "): " + reason).withStyle(ChatFormatting.GOLD));
+                online.sendSystemMessage(Component.literal(Lang.tr("warn.received_chat", counter, reason)).withStyle(ChatFormatting.GOLD));
             }
         }
 
@@ -148,14 +149,14 @@ public final class PunishService {
             if (BukkitBridge.addBan(name, banReason, expires, adminName)) {
                 AuditLog.log(adminName, "AUTOBAN", name + " | " + duration + " | " + banReason + " | source=" + adminName);
                 if (online != null) {
-                    online.connection.disconnect(Component.literal("Вы забанены\n\nПричина: " + banReason + "\n\nСрок: " + duration));
+                    online.connection.disconnect(Component.literal(Lang.tr("autoban.kick_screen", banReason, duration)));
                 }
             } else {
                 String command = "tempban " + name + " " + duration + " " + banReason;
                 AuditLog.log(adminName, "AUTOBAN_CONSOLE", "/" + command);
                 server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), command);
             }
-            admin.sendSystemMessage(Component.literal("Автобан: " + name + " на " + duration + " (" + active + "/" + max + " варнов). Варны погашены, история сохранена").withStyle(ChatFormatting.RED));
+            admin.sendSystemMessage(Component.literal(Lang.tr("autoban.admin_notice", name, duration, active, max)).withStyle(ChatFormatting.RED));
         }
     }
 
@@ -168,22 +169,21 @@ public final class PunishService {
         };
     }
 
-    /** Текст на экране отключения при предупреждении. */
+    /** Text on the disconnect screen for a warning. */
     private static String warnKickText(String reason, int active, int max) {
         StringBuilder sb = new StringBuilder();
-        sb.append("Вы получили предупреждение");
+        sb.append(Lang.tr("warn.kick.title"));
         if (max > 0) sb.append(" (").append(active).append("/").append(max).append(")");
-        sb.append("\n\nПричина: ").append(reason);
-        sb.append("\n\nДействующих предупреждений: ").append(active);
+        sb.append(Lang.tr("warn.kick.reason", reason));
+        sb.append(Lang.tr("warn.kick.active", active));
         if (max > 0) {
-            sb.append(" из ").append(max).append(".\nПри ").append(max).append("/").append(max).append(" вы будете забанены на ")
-                    .append(AdminPanelConfig.AUTOBAN_DURATION.get()).append(".");
+            sb.append(Lang.tr("warn.kick.ban_notice", max, AdminPanelConfig.AUTOBAN_DURATION.get()));
         }
         int days = AdminPanelConfig.WARN_EXPIRE_DAYS.get();
         if (days > 0) {
-            sb.append("\nКаждые ").append(days).append(" дн. без нарушений гасят одно предупреждение.");
+            sb.append(Lang.tr("warn.kick.decay", days));
         }
-        sb.append("\n\nВы можете зайти на сервер снова.");
+        sb.append(Lang.tr("warn.kick.rejoin"));
         return sb.toString();
     }
 

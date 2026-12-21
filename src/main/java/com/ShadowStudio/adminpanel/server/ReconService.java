@@ -3,6 +3,7 @@
 // Full license text: see LICENSE
 package com.ShadowStudio.adminpanel.server;
 
+import com.ShadowStudio.adminpanel.Lang;
 import com.ShadowStudio.adminpanel.AdminPanelConfig;
 import com.ShadowStudio.adminpanel.PanelAction;
 import net.minecraft.ChatFormatting;
@@ -46,15 +47,15 @@ public final class ReconService {
         }
         if (!PermissionBridge.has(admin, AdminPanelConfig.permission(action))) {
             AuditLog.log(adminName, "RECON_DENIED", action.id());
-            fail(admin, "У вас нет прав на это действие");
+            fail(admin, Lang.tr("common.no_permission"));
             return;
         }
         if (!NAME.matcher(target).matches()) {
-            fail(admin, "Некорректный ник игрока");
+            fail(admin, Lang.tr("common.invalid_nick"));
             return;
         }
         if (target.equalsIgnoreCase(adminName) && !InventoryViewService.handles(action)) {
-            fail(admin, "Нельзя выбрать самого себя");
+            fail(admin, Lang.tr("recon.self"));
             return;
         }
         if (action == PanelAction.RC_SPECTATE && SpectateService.enabled()) {
@@ -69,7 +70,7 @@ public final class ReconService {
         }
         String template = AdminPanelConfig.reconTemplate(action);
         if (template == null || template.isBlank()) {
-            fail(admin, "Эта команда отключена в конфиге");
+            fail(admin, Lang.tr("recon.disabled"));
             return;
         }
         String command = template.trim().replace("{player}", target);

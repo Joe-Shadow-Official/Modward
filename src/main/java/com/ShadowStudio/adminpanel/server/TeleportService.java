@@ -3,6 +3,7 @@
 // Full license text: see LICENSE
 package com.ShadowStudio.adminpanel.server;
 
+import com.ShadowStudio.adminpanel.Lang;
 import com.ShadowStudio.adminpanel.AdminPanelConfig;
 import com.ShadowStudio.adminpanel.PanelAction;
 import com.ShadowStudio.adminpanel.net.TeleportPacket;
@@ -47,7 +48,7 @@ public final class TeleportService {
         }
         if (!PermissionBridge.has(admin, AdminPanelConfig.permission(action))) {
             AuditLog.log(adminName, "TELEPORT_DENIED", action.id());
-            fail(admin, "У вас нет прав на это действие");
+            fail(admin, Lang.tr("common.no_permission"));
             return;
         }
 
@@ -56,23 +57,23 @@ public final class TeleportService {
             case T_TO, T_HERE -> {
                 String target = pkt.target();
                 if (!NAME.matcher(target).matches()) {
-                    fail(admin, "Некорректный ник игрока");
+                    fail(admin, Lang.tr("common.invalid_nick"));
                     return;
                 }
                 if (target.equalsIgnoreCase(adminName)) {
-                    fail(admin, "Нельзя телепортироваться к себе");
+                    fail(admin, Lang.tr("tp.self"));
                     return;
                 }
                 command = (action == PanelAction.T_TO ? "tp " : "tphere ") + target;
             }
             default -> {
                 if (!NUMBER.matcher(pkt.x()).matches() || !NUMBER.matcher(pkt.y()).matches() || !NUMBER.matcher(pkt.z()).matches()) {
-                    fail(admin, "Некорректные координаты");
+                    fail(admin, Lang.tr("tp.bad_coords"));
                     return;
                 }
                 String world = pkt.world().trim();
                 if (!world.isEmpty() && !WORLD.matcher(world).matches()) {
-                    fail(admin, "Некорректное название мира");
+                    fail(admin, Lang.tr("tp.bad_world"));
                     return;
                 }
                 command = "tppos " + pkt.x() + " " + pkt.y() + " " + pkt.z() + (world.isEmpty() ? "" : " 0 0 " + world);

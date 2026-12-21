@@ -5,6 +5,7 @@ package com.ShadowStudio.adminpanel.server;
 
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.ShadowStudio.adminpanel.AdminPanelConfig;
+import com.ShadowStudio.adminpanel.Lang;
 import com.ShadowStudio.adminpanel.AdminPanelMod;
 import com.ShadowStudio.adminpanel.PanelAction;
 import net.minecraft.commands.CommandSourceStack;
@@ -37,10 +38,10 @@ public final class PunishCommands {
 
     private static String statusText(WarnStore.Warn w) {
         return switch (w.status) {
-            case WarnStore.ACTIVE -> "ДЕЙСТВУЕТ";
-            case WarnStore.EXPIRED -> "погашен по сроку (" + DATE.format(Instant.ofEpochMilli(w.closedAt)) + ")";
-            case WarnStore.USED -> "погашен автобаном (" + DATE.format(Instant.ofEpochMilli(w.closedAt)) + ")";
-            case WarnStore.REMOVED -> "снят: " + w.closedBy + " (" + DATE.format(Instant.ofEpochMilli(w.closedAt)) + ")";
+            case WarnStore.ACTIVE -> Lang.tr("warns.status.active");
+            case WarnStore.EXPIRED -> Lang.tr("warns.status.expired", DATE.format(Instant.ofEpochMilli(w.closedAt)));
+            case WarnStore.USED -> Lang.tr("warns.status.used", DATE.format(Instant.ofEpochMilli(w.closedAt)));
+            case WarnStore.REMOVED -> Lang.tr("warns.status.removed", w.closedBy, DATE.format(Instant.ofEpochMilli(w.closedAt)));
             default -> w.status;
         };
     }
@@ -53,13 +54,13 @@ public final class PunishCommands {
                     String name = StringArgumentType.getString(ctx, "player");
                     List<WarnStore.Warn> history = WarnStore.history(name);
                     if (history.isEmpty()) {
-                        ctx.getSource().sendSuccess(() -> Component.literal("У " + name + " нет предупреждений"), false);
+                        ctx.getSource().sendSuccess(() -> Component.literal(Lang.tr("warns.none", name)), false);
                         return 0;
                     }
                     long activeCount = history.stream().filter(WarnStore.Warn::active).count();
                     ctx.getSource().sendSuccess(() -> Component.literal(
-                            "Предупреждения " + name + ": действующих " + activeCount + ", всего " + history.size()
-                                    + (history.size() > SHOWN ? " (последние " + SHOWN + ")" : "")), false);
+                            Lang.tr("warns.header", name, activeCount, history.size())
+                                    + (history.size() > SHOWN ? Lang.tr("warns.last", SHOWN) : "")), false);
                     for (WarnStore.Warn w : history.subList(Math.max(0, history.size() - SHOWN), history.size())) {
                         ctx.getSource().sendSuccess(() -> Component.literal(
                                 DATE.format(Instant.ofEpochMilli(w.time)) + " | " + w.admin + ": " + w.reason + " | " + statusText(w)), false);

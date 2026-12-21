@@ -1,108 +1,109 @@
-# Admin Panel: все права (LuckPerms)
+# Modward: all permissions (LuckPerms)
 
-Таблица собрана из кода версии. «Ключ» — имя в `config/adminpanel.toml`, раздел `[permissions]`; «Узел» — значение по умолчанию. Операторы (уровень 2+) могут всё без выдачи прав.
+**English** · [Русский](PERMISSIONS.ru.md)
 
+This table is built from the code of the release. "Key" is the name in `config/adminpanel.toml`, section `[permissions]`; "Default node" is the default value. Operators (level 2+) can do everything without being granted permissions.
 
-## Режим игры
+## Game mode
 
-| Ключ | Узел по умолчанию | Команда, которую запускает кнопка |
+| Key | Default node | Command run by the button |
 |---|---|---|
-| `gm_survival` | `essentials.gamemode.survival` | gamemode survival |
-| `gm_creative` | `essentials.gamemode.creative` | gamemode creative |
-| `gm_adventure` | `essentials.gamemode.adventure` | gamemode adventure |
-| `gm_spectator` | `essentials.gamemode.spectator` | gamemode spectator |
-| `vanish` | `essentials.vanish` | vanish |
-| `god` | `essentials.god` | god |
+| `gm_survival` | `essentials.gamemode.survival` | `gamemode survival` |
+| `gm_creative` | `essentials.gamemode.creative` | `gamemode creative` |
+| `gm_adventure` | `essentials.gamemode.adventure` | `gamemode adventure` |
+| `gm_spectator` | `essentials.gamemode.spectator` | `gamemode spectator` |
+| `vanish` | `essentials.vanish` | `vanish` |
+| `god` | `essentials.god` | `god` |
 
-## Передвижение
+## Movement
 
-| Ключ | Узел по умолчанию | Команда, которую запускает кнопка |
+| Key | Default node | Command run by the button |
 |---|---|---|
-| `fly` | `essentials.fly` | fly |
-| `fly_speed` | `essentials.speed` | своя логика мода |
-| `walk_speed` | `essentials.speed` | своя логика мода |
+| `fly` | `essentials.fly` | `fly` |
+| `fly_speed` | `essentials.speed` | the mod's own logic |
+| `walk_speed` | `essentials.speed` | the mod's own logic |
 
-## Телепортация
+## Teleport
 
-| Ключ | Узел по умолчанию | Команда, которую запускает кнопка |
+| Key | Default node | Command run by the button |
 |---|---|---|
-| `t_to` | `essentials.tp` | своя логика мода |
-| `t_here` | `essentials.tphere` | своя логика мода |
-| `t_pos` | `essentials.tppos` | своя логика мода |
-| `t_back` | `essentials.back` | back |
+| `t_to` | `essentials.tp` | the mod's own logic |
+| `t_here` | `essentials.tphere` | the mod's own logic |
+| `t_pos` | `essentials.tppos` | the mod's own logic |
+| `t_back` | `essentials.back` | `back` |
 
-## Наблюдение
+## Observation
 
-| Ключ | Узел по умолчанию | Команда, которую запускает кнопка |
+| Key | Default node | Command run by the button |
 |---|---|---|
-| `rc_spectate` | `adminpanel.recon.spectate` | своя логика мода |
-| `rc_stop` | `adminpanel.recon.spectate` | spectate stop |
-| `rc_pov` | `adminpanel.recon.spectate` | spectate pov |
-| `rc_inv` | `adminpanel.recon.inventory` | своя логика мода |
-| `rc_echest` | `adminpanel.recon.inventory` | своя логика мода |
-| `rc_curios` | `adminpanel.recon.inventory` | своя логика мода |
-| `rc_curios_cosmetic` | `adminpanel.recon.inventory` | своя логика мода |
-| `v_bright` | `adminpanel.recon.vision` | своя логика мода |
-| `v_xray` | `adminpanel.recon.vision` | своя логика мода |
-| `v_xray_view` | `adminpanel.recon.vision` | своя логика мода |
+| `rc_spectate` | `adminpanel.recon.spectate` | the mod's own logic |
+| `rc_stop` | `adminpanel.recon.spectate` | `spectate stop` |
+| `rc_pov` | `adminpanel.recon.spectate` | `spectate pov` |
+| `rc_inv` | `adminpanel.recon.inventory` | the mod's own logic |
+| `rc_echest` | `adminpanel.recon.inventory` | the mod's own logic |
+| `rc_curios` | `adminpanel.recon.inventory` | the mod's own logic |
+| `rc_curios_cosmetic` | `adminpanel.recon.inventory` | the mod's own logic |
+| `v_bright` | `adminpanel.recon.vision` | the mod's own logic |
+| `v_xray` | `adminpanel.recon.vision` | the mod's own logic |
+| `v_xray_view` | `adminpanel.recon.vision` | the mod's own logic |
 
-## Админ-зона
+## Admin zone
 
-| Ключ | Узел по умолчанию | Команда, которую запускает кнопка |
+| Key | Default node | Command run by the button |
 |---|---|---|
-| `az_go` | `adminpanel.az` | своя логика мода |
-| `az_back` | `adminpanel.az` | своя логика мода |
-| `az_bring` | `adminpanel.az.bring` | своя логика мода |
-| `az_return` | `adminpanel.az.bring` | своя логика мода |
+| `az_go` | `adminpanel.az` | the mod's own logic |
+| `az_back` | `adminpanel.az` | the mod's own logic |
+| `az_bring` | `adminpanel.az.bring` | the mod's own logic |
+| `az_return` | `adminpanel.az.bring` | the mod's own logic |
 
-## Выдача наказаний
+## Issuing punishments
 
-| Ключ | Узел по умолчанию | Команда, которую запускает кнопка |
+| Key | Default node | Command run by the button |
 |---|---|---|
-| `p_kick` | `essentials.kick` | своя логика мода |
-| `p_ban` | `essentials.ban` | своя логика мода |
-| `p_tempban` | `essentials.tempban` | своя логика мода |
-| `p_mute` | `essentials.mute` | своя логика мода |
-| `p_warn` | `adminpanel.warn` | своя логика мода |
+| `p_kick` | `essentials.kick` | the mod's own logic |
+| `p_ban` | `essentials.ban` | the mod's own logic |
+| `p_tempban` | `essentials.tempban` | the mod's own logic |
+| `p_mute` | `essentials.mute` | the mod's own logic |
+| `p_warn` | `adminpanel.warn` | the mod's own logic |
 
-## Снятие наказаний
+## Revoking punishments
 
-| Ключ | Узел по умолчанию | Команда, которую запускает кнопка |
+| Key | Default node | Command run by the button |
 |---|---|---|
-| `r_unban` | `essentials.unban` | своя логика мода |
-| `r_unmute` | `essentials.mute` | своя логика мода |
-| `r_unwarn` | `adminpanel.unwarn` | своя логика мода |
+| `r_unban` | `essentials.unban` | the mod's own logic |
+| `r_unmute` | `essentials.mute` | the mod's own logic |
+| `r_unwarn` | `adminpanel.unwarn` | the mod's own logic |
 
-## Отдельные узлы, не привязанные к кнопке
+## Standalone nodes not tied to a button
 
-| Где | Узел по умолчанию | Для чего |
+| Where | Default node | Purpose |
 |---|---|---|
-| `[permissions] adminChat` | `adminpanel.chat` | админ-чат `/a` (писать и читать) |
-| `[inventoryView] editPermission` | `adminpanel.recon.inventory.edit` | править содержимое инвентарей (без него только просмотр) |
+| `[permissions] adminChat` | `adminpanel.chat` | staff chat `/a` (read and write) |
+| `[inventoryView] editPermission` | `adminpanel.recon.inventory.edit` | edit inventory contents (without it, view only) |
 
-## Иммунитет к наказаниям (`config/adminpanel.toml`, раздел `[exempt]`)
+## Punishment immunity (`config/adminpanel.toml`, section `[exempt]`)
 
-У кого есть узел, того нельзя наказать через панель. Игрок онлайн проверяется сразу; для игрока НЕ в сети мод использует запомненный результат (обновляется через 2 секунды после входа и раз в 5 минут, пока игрок онлайн; хранится в `adminpanel/exempt.json`).
+A player who has the node cannot be punished through the panel. For an online player the check is immediate; for an offline player the mod uses a remembered result (refreshed 2 seconds after the player joins and every 5 minutes while they are online; stored in `adminpanel/exempt.json`).
 
-| Ключ | Узел по умолчанию | От чего защищает |
+| Key | Default node | Protects against |
 |---|---|---|
-| `kick` | `essentials.kick.exempt` | кик |
-| `ban` | `essentials.ban.exempt` | бан и временный бан |
-| `mute` | `essentials.mute.exempt` | мут |
-| `warn` | `adminpanel.warn.exempt` | предупреждение (а значит и автобан за варны) |
+| `kick` | `essentials.kick.exempt` | kick |
+| `ban` | `essentials.ban.exempt` | ban and tempban |
+| `mute` | `essentials.mute.exempt` | mute |
+| `warn` | `adminpanel.warn.exempt` | warning (and therefore the automatic ban for warnings) |
 
-Нужные узлы выдавайте персоналу так: `/lp group admin permission set adminpanel.warn.exempt true` (и так же для остальных).
+Grant the nodes to staff like this: `/lp group admin permission set adminpanel.warn.exempt true` (and the same for the others).
 
-## Пример: группы LuckPerms
+## Example: LuckPerms groups
 
 ```
-# Хелпер: чат, кик, мут, варны
+# Helper: chat, kick, mute, warnings
 /lp group helper permission set adminpanel.chat true
 /lp group helper permission set essentials.kick true
 /lp group helper permission set essentials.mute true
 /lp group helper permission set adminpanel.warn true
 
-# Модератор: тембан, режимы игры (по одному узлу на режим), телепорты, наблюдение, инвентари (просмотр)
+# Moderator: tempban, game modes (one node per mode), teleports, observation, inventories (view only)
 /lp group moder permission set essentials.tempban true
 /lp group moder permission set essentials.gamemode.survival true
 /lp group moder permission set essentials.gamemode.creative true
@@ -111,7 +112,7 @@
 /lp group moder permission set adminpanel.recon.spectate true
 /lp group moder permission set adminpanel.recon.inventory true
 
-# Администратор: бан, снятие наказаний, админ-зона, правка инвентарей, инструменты наблюдения, иммунитет
+# Administrator: ban, revoking punishments, admin zone, inventory editing, vision tools, immunity
 /lp group admin permission set essentials.ban true
 /lp group admin permission set essentials.unban true
 /lp group admin permission set adminpanel.unwarn true

@@ -3,6 +3,7 @@
 // Full license text: see LICENSE
 package com.ShadowStudio.adminpanel.server;
 
+import com.ShadowStudio.adminpanel.Lang;
 import com.ShadowStudio.adminpanel.AdminPanelConfig;
 import com.ShadowStudio.adminpanel.AdminPanelMod;
 import com.ShadowStudio.adminpanel.RevokeCategory;
@@ -97,7 +98,7 @@ public final class RevokeService {
         for (BukkitBridge.BanInfo b : all) {
             if (names.size() >= RevokeListPacket.MAX) break;
             if (!NAME.matcher(b.name()).matches()) continue;
-            String until = b.expires() == 0 ? "навсегда" : "до " + DATE.format(Instant.ofEpochMilli(b.expires()));
+            String until = b.expires() == 0 ? Lang.tr("revoke.forever") : Lang.tr("revoke.until", DATE.format(Instant.ofEpochMilli(b.expires())));
             names.add(b.name());
             infos.add(clip(b.reason() + " | " + until, 140));
         }
@@ -114,7 +115,7 @@ public final class RevokeService {
                 if (names.size() >= RevokeListPacket.MAX) break;
                 if (m.expires() > 0 && m.expires() < now) continue;
                 if (!NAME.matcher(m.name()).matches()) continue;
-                String until = m.expires() == 0 ? "навсегда" : "до " + DATE.format(Instant.ofEpochMilli(m.expires()));
+                String until = m.expires() == 0 ? Lang.tr("revoke.forever") : Lang.tr("revoke.until", DATE.format(Instant.ofEpochMilli(m.expires())));
                 names.add(m.name());
                 infos.add(clip(m.reason() + " | " + until, 140));
             }
@@ -132,7 +133,7 @@ public final class RevokeService {
                 MuteStore.remove(m.name());
                 continue;
             }
-            String until = m.expires() == 0 ? "навсегда" : "до " + DATE.format(Instant.ofEpochMilli(m.expires()));
+            String until = m.expires() == 0 ? Lang.tr("revoke.forever") : Lang.tr("revoke.until", DATE.format(Instant.ofEpochMilli(m.expires())));
             names.add(m.name());
             infos.add(clip(m.reason() + " | " + until, 140));
         }
@@ -142,8 +143,8 @@ public final class RevokeService {
         for (WarnStore.Summary s : WarnStore.summary()) {
             if (names.size() >= RevokeListPacket.MAX) break;
             names.add(s.name());
-            String next = s.nextDecayIn() < 0 ? "" : " | погашение через " + formatDuration(s.nextDecayIn());
-            infos.add(clip("действующих: " + s.active() + " | последний: " + s.lastReason() + next, 140));
+            String next = s.nextDecayIn() < 0 ? "" : Lang.tr("revoke.next_decay", formatDuration(s.nextDecayIn()));
+            infos.add(clip(Lang.tr("revoke.warn_info", s.active(), s.lastReason(), next), 140));
         }
     }
 
@@ -164,7 +165,7 @@ public final class RevokeService {
         RevokeCategory category = found.get();
         if (!PermissionBridge.has(admin, AdminPanelConfig.permission(category.action()))) {
             AuditLog.log(adminName, "REVOKE_DENIED", category.id());
-            admin.sendSystemMessage(Component.literal("У вас нет прав на это действие").withStyle(ChatFormatting.RED));
+            admin.sendSystemMessage(Component.literal(Lang.tr("common.no_permission")).withStyle(ChatFormatting.RED));
             return;
         }
 
@@ -173,7 +174,7 @@ public final class RevokeService {
             if (NAME.matcher(n).matches()) names.add(n);
         }
         if (names.isEmpty() || names.size() > MAX_PLAYERS) {
-            admin.sendSystemMessage(Component.literal("Некорректный запрос: нужен хотя бы один игрок (не больше " + MAX_PLAYERS + ")").withStyle(ChatFormatting.RED));
+            admin.sendSystemMessage(Component.literal(Lang.tr("revoke.invalid_request", MAX_PLAYERS)).withStyle(ChatFormatting.RED));
             return;
         }
 
@@ -192,7 +193,7 @@ public final class RevokeService {
                     if (revokeMute(server, admin, name)) {
                         done.add(name);
                     } else {
-                        skipped.add(name + " (не в муте или не удалось проверить)");
+                        skipped.add(Lang.tr("revoke.skip_not_muted", name));
                     }
                 }
                 case WARN -> {
@@ -202,14 +203,14 @@ public final class RevokeService {
                         AuditLog.log(adminName, all ? "UNWARN_ALL" : "UNWARN_LAST", name + " | removed=" + removed);
                         done.add(name);
                     } else {
-                        skipped.add(name + " (нет действующих варнов)");
+                        skipped.add(Lang.tr("revoke.skip_no_warns", name));
                     }
                 }
             }
         }
 
-        String summary = "Снято (" + category.id() + "): " + done.size() + (done.isEmpty() ? "" : " - " + String.join(", ", done))
-                + (skipped.isEmpty() ? "" : ". Пропущены: " + String.join(", ", skipped));
+        String summary = Lang.tr("revoke.done", category.id(), done.size()) + (done.isEmpty() ? "" : " - " + String.join(", ", done))
+                + (skipped.isEmpty() ? "" : Lang.tr("punish.skipped", String.join(", ", skipped)));
         admin.sendSystemMessage(Component.literal(summary).withStyle(ChatFormatting.GREEN));
     }
 
@@ -242,9 +243,9 @@ public final class RevokeService {
 
     private static String formatDuration(long millis) {
         long minutes = millis / 60_000L;
-        if (minutes >= 1440) return (minutes / 1440) + " д.";
-        if (minutes >= 60) return (minutes / 60) + " ч.";
-        return Math.max(1, minutes) + " мин.";
+        if (minutes >= 1440) return Lang.tr("unit.days", minutes / 1440);
+        if (minutes >= 60) return Lang.tr("unit.hours", minutes / 60);
+        return Lang.tr("unit.minutes", Math.max(1, minutes));
     }
 
     private static String clip(String s, int max) {

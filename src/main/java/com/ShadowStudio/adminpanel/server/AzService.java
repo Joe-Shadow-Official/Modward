@@ -3,6 +3,7 @@
 // Full license text: see LICENSE
 package com.ShadowStudio.adminpanel.server;
 
+import com.ShadowStudio.adminpanel.Lang;
 import com.ShadowStudio.adminpanel.AdminPanelConfig;
 import com.ShadowStudio.adminpanel.AdminPanelMod;
 import com.ShadowStudio.adminpanel.PanelAction;
@@ -85,12 +86,12 @@ public final class AzService {
             return;
         }
         if (!enabled()) {
-            fail(admin, "Админ-зона отключена в конфиге");
+            fail(admin, Lang.tr("az.disabled"));
             return;
         }
         if (!PermissionBridge.has(admin, AdminPanelConfig.permission(action))) {
             AuditLog.log(adminName, "AZ_DENIED", action.id());
-            fail(admin, "У вас нет прав на это действие");
+            fail(admin, Lang.tr("common.no_permission"));
             return;
         }
         switch (action) {
@@ -106,16 +107,16 @@ public final class AzService {
     public static boolean go(ServerPlayer player) {
         ServerLevel az = level(player.getServer());
         if (az == null) {
-            fail(player, "Админ-зона не загружена. Проверьте лог сервера (измерение adminpanel:az)");
+            fail(player, Lang.tr("az.not_loaded"));
             return false;
         }
         if (inAz(player)) {
-            fail(player, "Вы уже в админ-зоне");
+            fail(player, Lang.tr("az.already_in"));
             return false;
         }
         AzStore.put(player.getUUID(), spotOf(player));
         teleportToSpawn(player, az);
-        info(player, "Вы в админ-зоне. Вернуться: панель → Админ-зона → «Вернуться» или /az back");
+        info(player, Lang.tr("az.entered"));
         AuditLog.log(player.getGameProfile().getName(), "AZ_GO", "");
         return true;
     }
@@ -123,12 +124,12 @@ public final class AzService {
     public static boolean back(ServerPlayer player) {
         AzStore.Spot spot = AzStore.get(player.getUUID());
         if (spot == null) {
-            fail(player, "Нет сохранённого места, куда можно вернуться");
+            fail(player, Lang.tr("az.no_saved_spot"));
             return false;
         }
         teleportBack(player, spot);
         AzStore.remove(player.getUUID());
-        info(player, "Вы вернулись на прежнее место");
+        info(player, Lang.tr("az.returned"));
         AuditLog.log(player.getGameProfile().getName(), "AZ_BACK", "");
         return true;
     }
@@ -138,18 +139,18 @@ public final class AzService {
         if (target == null) return false;
         ServerLevel az = level(admin.getServer());
         if (az == null) {
-            fail(admin, "Админ-зона не загружена. Проверьте лог сервера (измерение adminpanel:az)");
+            fail(admin, Lang.tr("az.not_loaded"));
             return false;
         }
         if (inAz(target)) {
-            fail(admin, name + " уже в админ-зоне");
+            fail(admin, Lang.tr("az.target_already", name));
             return false;
         }
         AzStore.put(target.getUUID(), spotOf(target));
         teleportToSpawn(target, az);
-        target.sendSystemMessage(Component.literal("Вас вызвали в админ-зону для разговора с администрацией. Не покидайте её, пока вам не разрешат.")
+        target.sendSystemMessage(Component.literal(Lang.tr("az.summoned"))
                 .withStyle(ChatFormatting.GOLD));
-        info(admin, name + " перемещён в админ-зону. Вернуть: «Вернуть игрока обратно» или /az return " + name);
+        info(admin, Lang.tr("az.brought", name));
         AuditLog.log(admin.getGameProfile().getName(), "AZ_BRING", name);
         return true;
     }
@@ -159,13 +160,13 @@ public final class AzService {
         if (target == null) return false;
         AzStore.Spot spot = AzStore.get(target.getUUID());
         if (spot == null) {
-            fail(admin, "Для " + name + " нет сохранённого места (его не приводили через админ-зону)");
+            fail(admin, Lang.tr("az.no_saved_for", name));
             return false;
         }
         teleportBack(target, spot);
         AzStore.remove(target.getUUID());
-        target.sendSystemMessage(Component.literal("Разговор окончен: вы возвращены на прежнее место.").withStyle(ChatFormatting.GREEN));
-        info(admin, name + " возвращён на прежнее место");
+        target.sendSystemMessage(Component.literal(Lang.tr("az.talk_over")).withStyle(ChatFormatting.GREEN));
+        info(admin, Lang.tr("az.target_returned", name));
         AuditLog.log(admin.getGameProfile().getName(), "AZ_RETURN", name);
         return true;
     }
@@ -189,7 +190,7 @@ public final class AzService {
             double nz = Mth.clamp(player.getZ(), cz - r, cz + r);
             if (nx != player.getX() || nz != player.getZ()) {
                 teleport(player, az, nx, player.getY(), nz, player.getYRot(), player.getXRot());
-                player.displayClientMessage(Component.literal("Граница админ-зоны"), true);
+                player.displayClientMessage(Component.literal(Lang.tr("az.border")), true);
             }
         }
     }
@@ -227,7 +228,7 @@ public final class AzService {
         CommandSourceStack source = event.getParseResults().getContext().getSource();
         if (source.getEntity() instanceof ServerPlayer player && inAz(player) && !isStaff(player)) {
             event.setCanceled(true);
-            player.sendSystemMessage(Component.literal("В админ-зоне команды недоступны").withStyle(ChatFormatting.RED));
+            player.sendSystemMessage(Component.literal(Lang.tr("az.commands_blocked")).withStyle(ChatFormatting.RED));
         }
     }
 
@@ -265,15 +266,15 @@ public final class AzService {
 
     private static ServerPlayer findPlayer(ServerPlayer admin, String name) {
         if (!NAME.matcher(name).matches()) {
-            fail(admin, "Некорректный ник игрока");
+            fail(admin, Lang.tr("common.invalid_nick"));
             return null;
         }
         if (name.equalsIgnoreCase(admin.getGameProfile().getName())) {
-            fail(admin, "Выберите другого игрока");
+            fail(admin, Lang.tr("az.pick_other"));
             return null;
         }
         ServerPlayer target = admin.getServer().getPlayerList().getPlayerByName(name);
-        if (target == null) fail(admin, "Игрок не найден или не в сети");
+        if (target == null) fail(admin, Lang.tr("common.player_offline"));
         return target;
     }
 

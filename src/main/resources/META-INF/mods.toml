@@ -4,9 +4,10 @@ license="GPL-3.0-or-later"
 
 [[mods]]
 modId="adminpanel"
-version="1.0.0"
+version="1.0.1"
 displayName="Modward - Staff Toolkit"
 authors="Joe-Shadow-Official (ShadowStudio)"
+logoFile = "logo.jpg"
 description='''
 Modward - Staff Toolkit. A staff panel (K key), staff chat /a and an audit log. Install on the server and on staff clients.
 '''
