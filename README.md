@@ -95,7 +95,8 @@ Operators (level 2+) have access to everything. Full list: [PERMISSIONS.md](PERM
 
 ## 🌍 Languages
 
-The panel window and all server messages (chat, kick screens, diagnostics) are available in **English** and **Russian**. The window follows the game language of each player. Server messages use one language for the whole server: set `language` in `config/adminpanel.toml` (`"en"` by default, `"ru"` for Russian).
+The panel window and all server messages (chat, kick screens, diagnostics) are available in **English** and **Russian**. The window follows the game language of each player.
+Server messages use one language for the whole server: set `language` in `config/adminpanel.toml` (`"en"` by default, `"ru"` for Russian).
 
 ## ⚠️ Intended use
 
